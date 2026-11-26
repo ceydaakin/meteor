@@ -65,16 +65,17 @@ If a package does not support async callbacks, consider lazy-loading it inside `
 
 **Why this happens:**
 
-`aldeed:collection2` v4 (the Meteor 3-compatible version) now bundles `aldeed:simple-schema` internally as an Atmosphere package. This replaces the previous setup where you installed the `simpl-schema` npm package separately. The npm `simpl-schema` v3+ actually dropped all Meteor support, so the Atmosphere package is a hard-fork that maintains Meteor-specific features like Tracker reactivity.
+The Meteor 3-compatible `aldeed:collection2` (v4+) works with the Atmosphere package `aldeed:simple-schema` instead of the `simpl-schema` npm package you installed with Collection2 v3. The npm `simpl-schema` v3+ dropped all Meteor support, so the Atmosphere package is a hard-fork that maintains Meteor-specific features like Tracker reactivity. Collection2 4.0 and 4.1 bundle `aldeed:simple-schema`; from 4.2 on, Collection2 detects the schema type you attach (SimpleSchema, Zod or a JSON schema for AJV) and you add the validation package yourself.
 
 **Common issues and solutions:**
 
-1. **Do not use the npm `simpl-schema` v3+ with Collection2 v4** — they conflict. Collection2 v4 bundles the compatible `aldeed:simple-schema` automatically:
+1. **Do not use the npm `simpl-schema` v3+ with Collection2 v4+**, they conflict. Remove the npm package and add the validator you use. Collection2 5 requires Meteor 3.1.2+ and `aldeed:simple-schema@3`:
 
 ```bash
 # Remove the npm package if present
 meteor npm remove simpl-schema # [!code highlight]
-# Collection2 v4 bundles aldeed:simple-schema — no separate install needed
+# Collection2 5 with SimpleSchema
+meteor add aldeed:collection2 aldeed:simple-schema@3 # [!code highlight]
 ```
 
 2. **Static vs. dynamic loading** — Collection2 v4 offers two import modes:

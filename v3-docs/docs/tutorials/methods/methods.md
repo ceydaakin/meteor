@@ -21,7 +21,7 @@ We'll be referring to Meteor Methods with a capital M to differentiate them from
 
 In a basic app, defining a Meteor Method is as simple as defining a function. Note that Methods should always be defined in common code loaded on the client and the server to enable Optimistic UI.
 
-This example uses the [simpl-schema](https://www.npmjs.com/package/simpl-schema) npm package to validate the Method arguments:
+This example uses the [simpl-schema](https://www.npmjs.com/package/simpl-schema) npm package to validate the Method arguments. Any validator works here (`check`, `aldeed:simple-schema`, Zod, ...). If your app uses [`audit-argument-checks`](/packages/audit-argument-checks), which only counts arguments passed to `check`, also call `check(arguments, [Match.Any])`:
 
 ```js
 import { Meteor } from 'meteor/meteor';

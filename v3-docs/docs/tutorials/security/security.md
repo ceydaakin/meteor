@@ -706,7 +706,7 @@ For more detail please read the following guide: [Frameguard](https://helmetjs.g
 This is a collection of points to check about your app that might catch common errors. However, it's not an exhaustive list yet---if we missed something, please let us know or file a pull request!
 
 1. Make sure your app doesn't have the `insecure` or `autopublish` packages.
-1. Validate all Method and publication arguments, and include the `audit-argument-checks` to check this automatically.
+1. Validate all Method and publication arguments, and include the `audit-argument-checks` to check this automatically. It only counts arguments passed to `check`, so a Method that validates with a schema package instead also needs `check(arguments, [Match.Any])`.
 1. Apply rate limiting to your application to prevent DDoS attacks.
 1. [Deny writes to the `profile` field on user documents.](/tutorials/accounts/accounts#don-t-use-profile)
 1. [Use Methods instead of client-side insert/update/remove and allow/deny.](#avoid-allow-deny)

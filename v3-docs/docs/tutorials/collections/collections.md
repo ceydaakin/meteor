@@ -84,12 +84,12 @@ A local collection is a convenient way to use the full power of the Minimongo li
 
 Although MongoDB is a schema-less database, which allows maximum flexibility in data structuring, it is generally good practice to use a schema to constrain the contents of your collection to conform to a known format. If you don't, then you tend to end up needing to write defensive code to check and confirm the structure of your data as it *comes out* of the database, instead of when it *goes into* the database. As in most things, you tend to *read data more often than you write it*, and so it's usually easier, and less buggy to use a schema when writing.
 
-In Meteor, the pre-eminent schema package is the npm [simpl-schema](https://www.npmjs.com/package/simpl-schema) package. It's an expressive, MongoDB based schema that's used to insert and update documents. Another alternative is [jagi:astronomy](https://atmospherejs.com/jagi/astronomy) which is a full Object Model (OM) layer offering schema definition, server/client side validators, object methods and event handlers.
+Schemas are opt-in: Meteor collections do not require one. If you want one, common options are [`aldeed:simple-schema`](https://atmospherejs.com/aldeed/simple-schema) (the Meteor-maintained fork of the npm `simpl-schema` package, whose v3+ dropped Meteor support), [Zod](https://zod.dev/), or a JSON schema validated with [AJV](https://ajv.js.org/). The [`aldeed:collection2`](https://atmospherejs.com/aldeed/collection2) package can validate every write with any of the three (see [Schemas on write](#schemas-on-write)).
 
-Let's assume that we have a `Lists` collection. To define a schema for this collection using `simpl-schema`, you can create a new instance of the `SimpleSchema` class and attach it to the `Lists` object:
+Let's assume that we have a `Lists` collection. To define a schema for this collection using `aldeed:simple-schema`, you can create a new instance of the `SimpleSchema` class and attach it to the `Lists` object:
 
 ```js
-import SimpleSchema from 'simpl-schema';
+import SimpleSchema from 'meteor/aldeed:simple-schema';
 
 Lists.schema = new SimpleSchema({
   name: { type: String },
@@ -185,7 +185,19 @@ The amount of foresight you bake into your schema design will depend on your app
 
 Although there are a variety of ways that you can run data through a Simple Schema before sending it to your collection (for instance you could check a schema in every method call), the simplest and most reliable is to use the [`aldeed:collection2`](https://atmospherejs.com/aldeed/collection2) package to run every mutator (`insert/update/upsert` call) through the schema.
 
-To do so, we use `attachSchema()`:
+Collection2 5 requires Meteor 3.1.2+ and does not bundle a validator; add the one you use:
+
+```bash
+# SimpleSchema
+meteor add aldeed:collection2 aldeed:simple-schema@3
+# or Zod
+meteor add aldeed:collection2
+meteor npm install zod@4
+```
+
+Collection2 detects the schema type you attach, so a Zod schema or a plain JSON schema object (validated with AJV, `meteor npm install ajv`) works the same way. See the [Collection2 README](https://github.com/Meteor-Community-Packages/meteor-collection2#readme) for the details of each.
+
+Then attach the schema with `attachSchema()`:
 
 ```js
 Lists.attachSchema(Lists.schema);
@@ -555,9 +567,9 @@ console.log(`The first list has ${todoCount} todos`);
 
 Here's a summary of best practices when working with collections and schemas:
 
-1. **Always define schemas** for your collections using `simpl-schema` or `jagi:astronomy`.
+1. **Consider a schema** for collections whose shape matters, using `aldeed:simple-schema`, Zod, or a JSON schema.
 
-2. **Use Collection2** to automatically validate documents on write operations.
+2. **Use Collection2** if you want documents validated automatically on write operations.
 
 3. **Consider DDP efficiency** when designing your schema—avoid large nested arrays that change frequently.
 
